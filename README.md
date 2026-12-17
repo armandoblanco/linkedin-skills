@@ -6,17 +6,19 @@
 
 <p align="center">
   <a href="https://github.com/hesreallyhim/awesome-claude-code"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Claude Code"></a>
-  <img src="https://img.shields.io/github/v/release/sergebulaev/linkedin-skills?color=1E40AF&label=release" alt="Latest release">
+  <a href="https://github.com/armandoblanco/linkedin-skills"><img src="https://img.shields.io/badge/channel-testing-1E40AF" alt="Temporary testing fork"></a>
   <img src="https://img.shields.io/badge/Claude_Code-Compatible-D97757?logo=anthropic&logoColor=white" alt="Claude Code Compatible">
   <img src="https://img.shields.io/badge/Codex-Compatible-111827" alt="Codex Compatible">
   <img src="https://img.shields.io/badge/GitHub_Copilot-Compatible-000000?logo=githubcopilot&logoColor=white" alt="GitHub Copilot Compatible">
   <img src="https://img.shields.io/badge/Claude-Skills-8A63D2" alt="Claude Skills">
   <img src="https://img.shields.io/badge/License-MIT-22C55E.svg" alt="MIT License">
-  <img src="https://img.shields.io/github/stars/sergebulaev/linkedin-skills?style=social" alt="GitHub stars">
+  <img src="https://img.shields.io/github/stars/armandoblanco/linkedin-skills?style=social" alt="GitHub stars">
   <img src="https://img.shields.io/badge/PRs-welcome-F59E0B.svg" alt="PRs Welcome">
 </p>
 
 **Claude skills for LinkedIn.** 12 Claude Code, Codex and GitHub Copilot skills that write LinkedIn posts, comments, and replies in your voice. They draft content, strip AI tells, and wait for your approval before anything gets published. No coding required.
+
+> **Temporary testing fork:** Installation commands and repository links in this README currently target [armandoblanco/linkedin-skills](https://github.com/armandoblanco/linkedin-skills). The original project is [sergebulaev/linkedin-skills](https://github.com/sergebulaev/linkedin-skills). This is a testing channel, not an upstream release. For the desktop app, start with [GitHub Copilot App](#github-copilot-app).
 
 > **On another platform too?** The same team ships matching marketing skill bundles for [X (Twitter)](https://github.com/sergebulaev/x-skills) · [Instagram](https://github.com/sergebulaev/instagram-skills) · [YouTube](https://github.com/sergebulaev/youtube-skills) · [TikTok](https://github.com/sergebulaev/tiktok-skills) · [Threads](https://github.com/sergebulaev/threads-skills) · [Facebook](https://github.com/sergebulaev/facebook-skills). Same voice engine, same approve-before-publish flow.
 
@@ -27,23 +29,55 @@ Pick whichever way you use Claude Code, Codex or GitHub Copilot:
 ### Codex CLI
 
 ```bash
-codex plugin marketplace add sergebulaev/linkedin-skills
+codex plugin marketplace add armandoblanco/linkedin-skills
 codex plugin add linkedin-skills@linkedin-skills
 ```
 
 To test a local clone before publishing changes:
 
 ```bash
-git clone https://github.com/sergebulaev/linkedin-skills.git
+git clone https://github.com/armandoblanco/linkedin-skills.git
 cd linkedin-skills
 codex plugin marketplace add .
 codex plugin add linkedin-skills@linkedin-skills
 ```
 
+### GitHub Copilot App
+
+**Install the testing fork as a plugin:**
+
+1. Open GitHub Copilot App and select **Customize** in the sidebar.
+2. Open the marketplace settings control next to the marketplace dropdown.
+3. Follow the prompts to add `https://github.com/armandoblanco/linkedin-skills` as a marketplace.
+4. Return to the Browse page, filter by the `linkedin-skills` marketplace, and find the `linkedin-skills` plugin. If you also use upstream, disable its copy first so the two versions do not overlap.
+5. Click **Install**, then check **Customize > Installed** to confirm the plugin is enabled.
+6. Start a new session and ask for a LinkedIn task. You do not need to type CLI plugin commands into the app chat.
+
+**Test local changes without installing the plugin:**
+
+```bash
+git clone https://github.com/armandoblanco/linkedin-skills.git
+cd linkedin-skills
+```
+
+Add that local repository in GitHub Copilot App and start a session in it. The `.claude/skills/` mirror exposes the 12 skills from this checkout. Disable any installed copy of this plugin while testing the clone to avoid loading a different version. Use this route for uncommitted changes; installing the marketplace uses the published repository, not your working tree.
+
+**First test, with no external accounts or publishing:**
+
+> "Usa linkedin-post-writer para ayudarme a redactar un post de LinkedIn en español a partir de estas notas: [pega tus notas]. Solo quiero un borrador; no publiques, programes ni generes imágenes."
+
+You can inspect available skills under **Customize > Skills**. If they do not appear, confirm the plugin is enabled or the session is using the cloned repository, then start a new session. On Windows, local discovery also requires the [symlink setup below](#claude-code-cli--vs-code--jetbrains).
+
+Drafting needs no Apify, Publora, or Pixfaro account. Without a read connection, paste source text when asked. Publishing and image generation are optional integrations described below and require explicit approval. For memory across projects and worktrees, set `LINKEDIN_MEMORY_DIR` to an absolute path outside the plugin or checkout in the environment used to launch the app; do not rely on Claude-specific environment variables.
+
+For MCP connections, use **Customize > MCP** and follow the server's setup prompts. Manage existing servers under **Customize > Installed**; use their **Sign in** action when available. Do not enter `copilot mcp add` or other terminal-only setup commands into app chat.
+
+Official reference: [Customizing the GitHub Copilot app](https://docs.github.com/en/copilot/how-tos/github-copilot-app/customize-github-copilot-app).
+
 ### GitHub Copilot CLI
 
 ```bash
-copilot plugin marketplace add sergebulaev/linkedin-skills
+copilot plugin marketplace add armandoblanco/linkedin-skills
 copilot plugin install linkedin-skills@linkedin-skills
 ```
 
@@ -62,7 +96,7 @@ To read LinkedIn without an `APIFY_TOKEN` in `.env`, add the Apify MCP server wi
 2. Open the **Plugins** tab
 3. Click **Add**
 4. Choose **Add marketplace** → **Add from a repository**
-5. Paste `sergebulaev/linkedin-skills` there and sync
+5. Paste `armandoblanco/linkedin-skills` there and sync
 6. Find the plugin under **Discover**, then click **Add**
 7. Done. The skills activate automatically when you ask about LinkedIn.
 
@@ -73,7 +107,7 @@ To read LinkedIn without an `APIFY_TOKEN` in `.env`, add the Apify MCP server wi
 1. Open Claude Desktop
 2. Click **Customize** in the left sidebar, then open the **Plugins** tab
 3. Click the **Add** dropdown at the top right and choose **Add marketplace**
-4. Select **Add from a repository**, paste `sergebulaev/linkedin-skills`, and sync
+4. Select **Add from a repository**, paste `armandoblanco/linkedin-skills`, and sync
 5. Switch to the **Discover** tab and find the plugin in the list
 6. Click the **+** on the plugin card to install it
 7. Switch back to **Yours** to confirm it is listed and enabled
@@ -86,7 +120,7 @@ To read LinkedIn without an `APIFY_TOKEN` in `.env`, add the Apify MCP server wi
 1. Open your OpenClaw working directory
 2. Clone the skills into it:
    ```bash
-   git clone https://github.com/sergebulaev/linkedin-skills.git
+   git clone https://github.com/armandoblanco/linkedin-skills.git
    ```
 3. In OpenClaw settings, add this to your system prompt:
    ```
@@ -101,14 +135,14 @@ To read LinkedIn without an `APIFY_TOKEN` in `.env`, add the Apify MCP server wi
 ### Claude Code (CLI / VS Code / JetBrains)
 
 ```
-/plugin marketplace add sergebulaev/linkedin-skills
+/plugin marketplace add armandoblanco/linkedin-skills
 /plugin install linkedin-skills@linkedin-skills
 ```
 
 Or clone the repo and open it as your working directory — the skills activate with no plugin install, which is the route to use where `/plugin` is unavailable:
 
 ```bash
-git clone https://github.com/sergebulaev/linkedin-skills.git
+git clone https://github.com/armandoblanco/linkedin-skills.git
 cd linkedin-skills
 ```
 
@@ -128,7 +162,7 @@ for /d %s in (skills\*) do mklink /J .claude\skills\%~nxs ..\..\%s
 Hermes Agent (Nous Research) follows the agentskills.io open standard and loads `skills/*/SKILL.md` directly. Clone the bundle into your Hermes skills folder:
 
 ```bash
-git clone https://github.com/sergebulaev/linkedin-skills.git ~/.hermes/skills/linkedin-skills
+git clone https://github.com/armandoblanco/linkedin-skills.git ~/.hermes/skills/linkedin-skills
 ```
 
 Coming from OpenClaw? `hermes claw migrate` imports these skills automatically. Then call `/<skill-name>` from any of your Hermes chat surfaces.
@@ -138,10 +172,10 @@ Coming from OpenClaw? `hermes claw migrate` imports these skills automatically. 
 One command that works across Claude Code, Codex, Cursor, and any other agent that reads SKILL.md files:
 
 ```bash
-npx skills add sergebulaev/linkedin-skills
+npx skills add armandoblanco/linkedin-skills
 ```
 
-> **Found this useful? [Star the repo](https://github.com/sergebulaev/linkedin-skills).** Curated Claude Code and Codex directories rank and gate by star count, so a star is what makes these skills findable for the next person. It is the only thing we ask. No signup, no email.
+> **Found this useful? [Star the repo](https://github.com/armandoblanco/linkedin-skills).** Curated Claude Code and Codex directories rank and gate by star count, so a star is what makes these skills findable for the next person. It is the only thing we ask. No signup, no email.
 
 ## What you can do
 
@@ -359,7 +393,7 @@ Every skill follows these rules automatically:
 
 | Problem | Fix |
 |---|---|
-| Skills don't activate when I ask about LinkedIn | Make sure you installed via the Skills panel, `/plugin install`, `codex plugin add`, or `copilot plugin install`. Try starting a new conversation. |
+| Skills don't activate when I ask about LinkedIn | In GitHub Copilot App, check **Customize > Installed** and **Customize > Skills**, or start a session in the local clone. In other clients, check the Skills panel, `/plugin install`, `codex plugin add`, or `copilot plugin install`. Try starting a new conversation. |
 | "Publora API key not provided" | Your `.env` file is missing or in the wrong folder. It should be in the `linkedin-skills/` root. |
 | "401 Unauthorized" from Publora | Your API key expired. Go to Publora Settings > API > Create a new key. |
 | Image skills keep saying "No Pixfaro key set" although you added one | The key was not loaded: `.env` must be at the `linkedin-skills/` root and `python-dotenv` installed. `python3 scripts/check_config.py` now says exactly which — and, with a key, whether Pixfaro accepts it (`GET /v1/key`). |
@@ -392,8 +426,9 @@ linkedin-skills/
 | Runtime | Auto-discovers skills? | Setup |
 |---|---|---|
 | **Claude Code** (CLI, Desktop, Web, IDE) | Yes | Install via plugin or clone. Skills activate on matching prompts. |
-| **Codex CLI** | Yes | Install via `codex plugin marketplace add sergebulaev/linkedin-skills` and `codex plugin add linkedin-skills@linkedin-skills`. |
-| **GitHub Copilot CLI** | Yes | Install via `copilot plugin marketplace add sergebulaev/linkedin-skills` and `copilot plugin install linkedin-skills@linkedin-skills`, or clone (reads `.claude/skills/`). Set `LINKEDIN_MEMORY_DIR` for memory. |
+| **Codex CLI** | Yes | Install via `codex plugin marketplace add armandoblanco/linkedin-skills` and `codex plugin add linkedin-skills@linkedin-skills`. |
+| **GitHub Copilot App** | Yes | Add this fork's marketplace in **Customize**, install and enable `linkedin-skills`, then start a new session. Or open a local clone to test checkout changes. See [app setup](#github-copilot-app). |
+| **GitHub Copilot CLI** | Yes | Install via `copilot plugin marketplace add armandoblanco/linkedin-skills` and `copilot plugin install linkedin-skills@linkedin-skills`, or clone (reads `.claude/skills/`). Set `LINKEDIN_MEMORY_DIR` for memory. |
 | **Anthropic Managed Agents** (`/v1/agents`) | Yes | Pass skill files in the agent context. |
 | **OpenClaw** | Manual | Mount the repo, add system prompt pointing to `skills/*/SKILL.md`. |
 | **Cursor / Cline / Aider** | Manual | Read `SKILL.md` files as prompt context; import `lib/` as Python. |
@@ -403,7 +438,7 @@ linkedin-skills/
 ### OpenClaw quickstart
 
 ```bash
-git clone git@github.com:sergebulaev/linkedin-skills.git
+git clone git@github.com:armandoblanco/linkedin-skills.git
 
 # Add to OpenClaw system prompt:
 # "You have LinkedIn marketing skills in ./linkedin-skills/.
