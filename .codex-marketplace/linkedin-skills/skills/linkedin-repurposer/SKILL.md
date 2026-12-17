@@ -16,7 +16,9 @@ This skill transforms, it does not generate. It reads your source, keeps the ide
 
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_PLUGIN_ROOT}`. In GitHub Copilot, Codex or a clone
+the `${CLAUDE_...}` variables are not set: the bundle root is two folders up
+from this SKILL.md, so use that absolute path instead):
 
 - `../../references/voice-rules.md`: the voice rules every draft follows.
 - `../../references/operating-rules.md`: the approval flow, how to run the
@@ -26,7 +28,8 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
   `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
   from the user's working folder (never `cd` into the bundle first: the lookup
   starts in the current folder) and read the `(read)` paths it prints. Outside a
-  Claude Code plugin use `python3 <bundle root>/scripts/memory.py where`. They
+  Claude Code plugin (GitHub Copilot, Codex, a clone) use
+  `python3 <bundle root>/scripts/memory.py where`. They
   live outside the bundle so an update cannot wipe them: `../../references/memory.md`.
 
 ## When to use

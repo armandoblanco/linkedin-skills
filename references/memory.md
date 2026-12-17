@@ -27,6 +27,11 @@ is ever written inside it. Memory is the first match of:
    text shows a real path there (a Claude Code plugin); it survives updates;
 5. otherwise `./linkedin-memory/`, or chat mode (below) where there is no disk.
 
+GitHub Copilot and Codex have no plugin data folder for a skill to use, so
+step 4 never applies there. Set `LINKEDIN_MEMORY_DIR` to an absolute path in the
+shell profile to keep one memory across working folders; without it the memory
+is `./linkedin-memory/` in whichever folder the session started.
+
 Folders 3 to 5 are created from `memory.example/` on the first write. A task
 that reads or writes memory starts by printing `memory: <absolute path>`.
 

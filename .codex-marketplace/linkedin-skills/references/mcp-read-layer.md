@@ -22,6 +22,20 @@ Add it as a custom connector and sign in with OAuth, or send
 token the server answers `401 invalid_token`, whatever the docs say about
 discovery tools.
 
+**In GitHub Copilot CLI**, add it as an HTTP server. The token goes in from the
+environment, never into a committed file:
+
+```bash
+copilot mcp add --transport http \
+  --header "Authorization: Bearer $APIFY_TOKEN" \
+  apify "https://mcp.apify.com?actors=apimaestro/linkedin-post-detail,apimaestro/linkedin-post-comments-replies-engagements-scraper-no-cookies,apimaestro/linkedin-profile-comments,scraping_solutions/linkedin-posts-engagers-likers-and-commenters-no-cookies"
+```
+
+That writes the expanded token to `~/.copilot/mcp-config.json` (user scope). To
+share the setup through a repository instead, put the same server in
+`.github/mcp.json` with `"headers": {"Authorization": "Bearer ${APIFY_TOKEN}"}`
+so the file holds the variable name, not the token.
+
 **Use the filtered URL, not the bare one.** `https://mcp.apify.com` exposes 12
 tools including `search-actors` and `call-actor`, which let an agent run any
 actor in the Store, priced however that actor likes. The `?actors=` form drops

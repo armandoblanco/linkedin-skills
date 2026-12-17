@@ -41,9 +41,10 @@ card. Never compute the code yourself to skip the card.
 
 The code lives in the bundle, not in the working folder. In a Claude Code
 plugin the bundle root is `${CLAUDE_PLUGIN_ROOT}` (the skill text shows the
-real path); in a git clone or the Codex package it is two folders up from the
-skill's folder. Below, `$B` stands for that root. Use the absolute path; the
-variable is not set in the shell.
+real path); in GitHub Copilot, a git clone or the Codex package it is two
+folders up from the skill's folder, and no `${CLAUDE_...}` variable is set, so
+a command that still contains one points at `/../../`. Below, `$B` stands for
+that root. Use the absolute path; the variable is not set in the shell.
 
 ```bash
 # once, for publishing and reading (the memory and judge scripts need nothing)
@@ -64,11 +65,15 @@ PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="post", draft_tex
 
 # where the author's memory is, and which Voice Profile and Story Bank to read
 python3 "$B/scripts/memory.py" where --plugin-data "<the skill's CLAUDE_PLUGIN_DATA path>"
+# outside Claude Code (GitHub Copilot, Codex, a clone): no --plugin-data
+python3 "$B/scripts/memory.py" where
 ```
 
 `.env` is read from the working folder. Keys and what each unlocks are in
 `README.md` and `.env.example`. On claude.ai the Publora connector and the
-Apify MCP connector stand in for the keys.
+Apify MCP connector stand in for the keys. In GitHub Copilot the same MCP
+servers are added with `copilot mcp add` or `.github/mcp.json`
+(`mcp-read-layer.md`).
 
 ## Telling the user what they are missing
 

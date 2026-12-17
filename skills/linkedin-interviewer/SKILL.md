@@ -19,7 +19,9 @@ This skill does the asking properly, once, and keeps the answers.
 
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_PLUGIN_ROOT}`. In GitHub Copilot, Codex or a clone
+the `${CLAUDE_...}` variables are not set: the bundle root is two folders up
+from this SKILL.md, so use that absolute path instead):
 
 - `../../references/voice-rules.md`: the voice rules every draft follows.
 - `../../references/operating-rules.md`: the approval flow, how to run the
@@ -67,7 +69,8 @@ bank, so a post interview quietly grows it.
 ## Steps, bank mode
 
 1. **Read what exists.** Run `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
-   from the user's working folder. If the `story-bank (read)` file it prints is
+   from the user's working folder (outside a Claude Code plugin:
+   `python3 <bundle root>/scripts/memory.py where`). If the `story-bank (read)` file it prints is
    `filled`, open it and read all of it, and interview only
    the thin sections. Never re-ask something already answered; nothing kills an
    interview faster.

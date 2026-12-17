@@ -14,7 +14,9 @@ Stand up a marketing-team LinkedIn advocacy program that scales without killing 
 
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_PLUGIN_ROOT}`. In GitHub Copilot, Codex or a clone
+the `${CLAUDE_...}` variables are not set: the bundle root is two folders up
+from this SKILL.md, so use that absolute path instead):
 
 - `../../references/voice-rules.md`: the voice rules every draft follows.
 - `../../references/operating-rules.md`: the approval flow, how to run the
