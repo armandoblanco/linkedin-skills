@@ -115,7 +115,9 @@ otherwise.
 - **Write layer (Publora):** `lib/publora_client.py`. Skills should call
   `lib.publish(kind, draft_text, target_url, ...)` (kinds: comment / reply /
   post / reshare) or the `lib.repost(post_url, commentary=None)` convenience
-  wrapper, rather than inline the publora / manual / diy dispatch. Real endpoint
+  wrapper, rather than inline the publora / manual / diy dispatch. Both take
+  `approval=<code>` from `lib.render_approval_card(...)`; without a matching
+  code the publora and diy tiers send nothing (`mode: needs_approval`). Real endpoint
   paths: `POST /create-post`, `POST /linkedin-comments`,
   `DELETE /linkedin-comments`, `POST /linkedin-reactions`,
   `POST /linkedin-reshare`. Reshare needs the original post's `shareUrn`

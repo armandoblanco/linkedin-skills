@@ -29,13 +29,22 @@ Every action-taking skill follows three steps:
    (`precedence.md` §3). With no publishing layer the approved draft comes
    back as a copy-paste block with the target URL.
 
+The card comes from `lib.render_approval_card(kind=..., preview_text=<exact
+text>, target_url=<exact target>)` and ends with an **approval code** bound to
+that kind, target and text. After the user's yes, pass it as
+`approval=<code>` to `lib.publish(...)` or `lib.repost(...)`. Without a
+matching code the Publora and DIY tiers send nothing and return
+`{"mode": "needs_approval", ...}`; a text edited after approval needs a new
+card. Never compute the code yourself to skip the card.
+
 ## Running the bundle's code
 
 The code lives in the bundle, not in the working folder. In a Claude Code
 plugin the bundle root is `${CLAUDE_PLUGIN_ROOT}` (the skill text shows the
-real path); in a git clone or the Codex package it is two folders up from the
-skill's folder. Below, `$B` stands for that root. Use the absolute path; the
-variable is not set in the shell.
+real path); in GitHub Copilot, a git clone or the Codex package it is two
+folders up from the skill's folder, and no `${CLAUDE_...}` variable is set, so
+a command that still contains one points at `/../../`. Below, `$B` stands for
+that root. Use the absolute path; the variable is not set in the shell.
 
 ```bash
 # once, for publishing and reading (the memory and judge scripts need nothing)
@@ -47,17 +56,24 @@ PYTHONPATH="$B" python3 -c 'from lib import parse_linkedin_url; print(parse_link
 # read a post (APIFY_TOKEN set; None means: ask the user to paste it)
 PYTHONPATH="$B" python3 -c 'import lib; print(lib.fetch_post("<post url>"))'
 
+# show the approval card (prints the approval code), then wait for the user's yes
+PYTHONPATH="$B" python3 -c 'import lib; print(lib.render_approval_card(kind="comment", preview_text=open("draft.txt").read(), target_url="<post url>"))'
+
 # publish an approved comment or post (Publora key set; else the copy-paste block)
-PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="comment", draft_text=open("draft.txt").read(), target_url="<post url>"))'
-PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="post", draft_text=open("draft.txt").read(), target_url="https://www.linkedin.com/feed/"))'
+PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="comment", draft_text=open("draft.txt").read(), target_url="<post url>", approval="<code from the card>"))'
+PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="post", draft_text=open("draft.txt").read(), target_url="https://www.linkedin.com/feed/", approval="<code from the card>"))'
 
 # where the author's memory is, and which Voice Profile and Story Bank to read
 python3 "$B/scripts/memory.py" where --plugin-data "<the skill's CLAUDE_PLUGIN_DATA path>"
+# outside Claude Code (GitHub Copilot, Codex, a clone): no --plugin-data
+python3 "$B/scripts/memory.py" where
 ```
 
 `.env` is read from the working folder. Keys and what each unlocks are in
 `README.md` and `.env.example`. On claude.ai the Publora connector and the
-Apify MCP connector stand in for the keys.
+Apify MCP connector stand in for the keys. In GitHub Copilot the same MCP
+servers are added with `copilot mcp add` or `.github/mcp.json`
+(`mcp-read-layer.md`).
 
 ## Telling the user what they are missing
 

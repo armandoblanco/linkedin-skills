@@ -14,7 +14,9 @@ Produce conversation-provoking comments on any LinkedIn post from a URL. The ski
 
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_PLUGIN_ROOT}`. In GitHub Copilot, Codex or a clone
+the `${CLAUDE_...}` variables are not set: the bundle root is two folders up
+from this SKILL.md, so use that absolute path instead):
 
 - `../../references/voice-rules.md`: the voice rules every draft follows.
 - `../../references/operating-rules.md`: the approval flow, how to run the
@@ -24,7 +26,8 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
   `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
   from the user's working folder (never `cd` into the bundle first: the lookup
   starts in the current folder) and read the `(read)` paths it prints. Outside a
-  Claude Code plugin use `python3 <bundle root>/scripts/memory.py where`. They
+  Claude Code plugin (GitHub Copilot, Codex, a clone) use
+  `python3 <bundle root>/scripts/memory.py where`. They
   live outside the bundle so an update cannot wipe them: `../../references/memory.md`.
 
 ## When to use
@@ -60,7 +63,7 @@ Then waits for user approval. On "post", calls Publora to react + comment.
 4. **Draft comment variants.** Pick 2-3 templates from `references/comment-templates.md` that fit the post's topic. Fill them with user-voice phrasing.
 5. **Run the humanizer pass.** Scrub 2026 AI vocab by paragraph density, cap em dashes (about one per 100 words, never swap one for a period), fix only machine-flat rhythm without manufacturing variance, and add an odd-precision number with a named referent if missing. Canonical rules: `linkedin-humanizer` V3.
 6. **Present drafts for approval** using `lib.approval.render_approval_card`. Include: target URL, each variant, reaction suggestion, a one-line "why this template fits".
-7. **On approval.** Call `lib.publish(kind="comment", draft_text=<approved>, target_url=<post_url>, post_urn=<urn>, platform_id=<id>, reaction_type=<chosen>)`. The wrapper handles Publora / manual / diy routing.
+7. **On approval.** Call `lib.publish(kind="comment", draft_text=<approved>, target_url=<post_url>, approval=<code from the card>, post_urn=<urn>, platform_id=<id>, reaction_type=<chosen>)`. The wrapper handles Publora / manual / diy routing.
 
 ## Reshare mode (repost with your thoughts)
 
@@ -79,7 +82,7 @@ this when the ask is "repost", "reshare", or "share this with my network".
    just wants to amplify.
 3. **Present for approval** with the original post URL and the drafted commentary
    (or "plain reshare, no commentary").
-4. **On approval.** Call `lib.repost(post_url, commentary=<approved or None>)`.
+4. **On approval.** Call `lib.repost(post_url, commentary=<approved or None>, approval=<code from the card>)`; the card is `render_approval_card(kind="reshare", preview_text=<commentary or "">, target_url=post_url)`.
    The wrapper resolves the correct `shareUrn` from Apify (do not hand-convert an
    `activity` id, the share id can differ), refuses posts with resharing off, and
    routes Publora / manual / diy. Manual tier returns copy-paste steps ("Repost

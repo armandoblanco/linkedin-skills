@@ -1,6 +1,6 @@
 {
   "name": "linkedin-skills",
-  "description": "12 Claude Code and Codex skills for LinkedIn marketing: post writing, comment drafting, reply handler (single + whole-thread sweep), hook extractor, humanizer (rewrite + audit + emoji + detector + rules sub-tools), profile optimizer, content planner, content repurposer, employee advocacy, thread monitor (author replies), engager analytics (likers + commenters ICP segmentation), interviewer (Story Bank of receipts, turning points and positions).",
+  "description": "12 Claude Code, Codex and GitHub Copilot skills for LinkedIn marketing: post writing, comment drafting, reply handler (single + whole-thread sweep), hook extractor, humanizer (rewrite + audit + emoji + detector + rules sub-tools), profile optimizer, content planner, content repurposer, employee advocacy, thread monitor (author replies), engager analytics (likers + commenters ICP segmentation), interviewer (Story Bank of receipts, turning points and positions).",
   "version": "1.1.32",
   "author": {
     "name": "Serge Bulaev",
@@ -22,8 +22,8 @@
   "interface": {
     "displayName": "LinkedIn Skills",
     "composerIcon": "./assets/icon.svg",
-    "shortDescription": "LinkedIn marketing skills for Claude Code and Codex.",
-    "longDescription": "A bundle of 12 LinkedIn marketing skills for Claude Code and Codex: post writing, comment drafting, reply handling, hook extraction, humanizing, profile optimization, content planning, employee advocacy, thread monitoring, and engager analytics.",
+    "shortDescription": "LinkedIn marketing skills for Claude Code, Codex and GitHub Copilot.",
+    "longDescription": "A bundle of 12 LinkedIn marketing skills for Claude Code, Codex and GitHub Copilot: post writing, comment drafting, reply handling, hook extraction, humanizing, profile optimization, content planning, employee advocacy, thread monitoring, and engager analytics.",
     "developerName": "Serge Bulaev",
     "category": "Productivity",
     "capabilities": [

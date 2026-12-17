@@ -7,7 +7,7 @@ re-exported here.
 """
 from ._env import load_env, utf8_stdio
 from .url_parser import parse_linkedin_url
-from .approval import render_approval_card
+from .approval import approval_code, render_approval_card
 
 load_env()
 # Approval messages carry emoji; a Windows pipe cannot print them otherwise.
@@ -63,6 +63,7 @@ __all__ = [
     "ApifyError",
     "PixfaroClient",
     "PixfaroError",
+    "approval_code",
     "render_approval_card",
     "active_backend",
     "image_backend",

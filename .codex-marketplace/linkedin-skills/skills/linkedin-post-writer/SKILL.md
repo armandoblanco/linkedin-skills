@@ -14,7 +14,9 @@ Ship long-form LinkedIn posts using hook formulas that actually performed in 202
 
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_PLUGIN_ROOT}`. In GitHub Copilot, Codex or a clone
+the `${CLAUDE_...}` variables are not set: the bundle root is two folders up
+from this SKILL.md, so use that absolute path instead):
 
 - `../../references/voice-rules.md`: the voice rules every draft follows.
 - `../../references/operating-rules.md`: the approval flow, how to run the
@@ -24,7 +26,8 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
   `python3 "${CLAUDE_SKILL_DIR}/../../scripts/memory.py" where --plugin-data "${CLAUDE_PLUGIN_DATA}"`
   from the user's working folder (never `cd` into the bundle first: the lookup
   starts in the current folder) and read the `(read)` paths it prints. Outside a
-  Claude Code plugin use `python3 <bundle root>/scripts/memory.py where`. They
+  Claude Code plugin (GitHub Copilot, Codex, a clone) use
+  `python3 <bundle root>/scripts/memory.py where`. They
   live outside the bundle so an update cannot wipe them: `../../references/memory.md`.
 
 ## When to use
@@ -113,8 +116,8 @@ If the user knows what they want the post to earn, start here, then narrow by to
 4. **Humanizer pass.** Scrub 2026 AI vocab by density, cap em dashes (about one per 100 words), break stacked triads, generic openers and reveal bridges. Add at least 1 specific number, 1 named entity, 1 first-person concrete detail per 100 words.
 5. **Judge or audit.** If the author has a rubric or gold posts, hand the draft to `linkedin-humanizer --mode judge`: a clean-context check against their rules, at most 3 revise-and-judge rounds, then the draft goes to the author with whatever is still open (contract: `../linkedin-humanizer/sub-skills/judge.md`). In `--mode pair` the judge reports only and nothing revises the author's lines. Without either, optionally run `linkedin-humanizer --mode audit` for the algorithm and generic voice checks.
 6. **Optional illustration.** If the post would land better with a visual (or the user asks), offer one: draft an image and generate it with `lib.illustrate(prompt, kind="wide")`, pulling brand handle/color from Voice & Brand Profile §6 for the overlay. Show the returned `url` + `cost` in the approval card and attach it via `media_urls` on publish. For a **multi-image grid** (2-10 images in one post) use `lib.illustrate_set([p1, p2, ...], kind="wide", overlay=brand)` and pass every `url` in `media_urls=[...]`. For a **quote-card of the hook**, skip the model and typeset it: `lib.quote_card("<hook line>", handle="@handle", style="brand")` — crisp text, same `url` flow. Full workflow: `../linkedin-humanizer/sub-skills/illustration.md`. No Pixfaro key -> it drafts the prompt for the user to generate manually.
-7. **Approval card.** No `[MY TAKE]` may remain. Show: formula used, judge result if one ran, full draft, char count, suggested posting window (Tue/Wed/Thu 7:30-9:00 AM local), reaction targets from likely commenters, and the illustration (if any).
-8. **On approval.** Call `lib.publish(kind="post", draft_text=<approved>, target_url="https://www.linkedin.com/post/new/", platforms=[{"platform":"linkedin","platformId":<id>}], scheduled_time=<iso_or_None>, media_urls=<list_or_None>)`. The wrapper handles Publora / manual / diy routing. If the user reconsiders after approving, call `lib.unpublish(post_group_id=<postGroupId from the response>)` to cancel it before it goes out. On the publora tier the post is already queued, so the dashboard is otherwise the only way back.
+7. **Approval card.** Render it with `lib.render_approval_card(kind="post", ...)`, which ends with the approval code. No `[MY TAKE]` may remain. Show: formula used, judge result if one ran, full draft, char count, suggested posting window (Tue/Wed/Thu 7:30-9:00 AM local), reaction targets from likely commenters, and the illustration (if any).
+8. **On approval.** Call `lib.publish(kind="post", draft_text=<approved>, target_url="https://www.linkedin.com/post/new/", approval=<code from the card>, platforms=[{"platform":"linkedin","platformId":<id>}], scheduled_time=<iso_or_None>, media_urls=<list_or_None>)`. The wrapper handles Publora / manual / diy routing. If the user reconsiders after approving, call `lib.unpublish(post_group_id=<postGroupId from the response>)` to cancel it before it goes out. On the publora tier the post is already queued, so the dashboard is otherwise the only way back.
 9. **Keep the approved text.** Save it as a gold post: `lib.memory.add_gold(root, approved_text, source="approved", post_id=<postGroupId>)`; omit `post_id` when the publish response has no `postGroupId` (manual and diy tiers), never pass a placeholder. If the author later edits it before or after it goes out, `linkedin-humanizer --mode learn` diffs the two, saves the final and proposes rubric amendments, written only on their yes.
 
 ## Hard rules (from user feedback)

@@ -55,7 +55,8 @@ media. Runs on any agent (Claude Code, Codex, OpenClaw).
    handles text, so a cheap base model is fine. Only reach for `gemini-pro-image`
    when the user wants premium art. Never silently upgrade the tier.
 5. **Show + confirm.** Present the returned `url` and `cost`. On approval, attach
-   it when publishing: `publish("post", draft_text, target_url, media_urls=[r["url"]])`.
+   it when publishing: `publish("post", draft_text, target_url, approval=code, media_urls=[r["url"]])`,
+   where `code` is the approval code on the card the user approved.
 6. **Manual mode.** If `r["backend"] == "manual"`, show `r["message"]` (the drafted
    prompt + aspect) and ask for a pasted URL to attach.
 
@@ -101,7 +102,7 @@ r = quote_card(
     size="1:1",                # 1:1 | 4:5 | 16:9 | og
     style="brand",             # or "auto" to rotate looks between cards
 )
-publish("post", draft_text, target_url, media_urls=[r["url"]])
+publish("post", draft_text, target_url, approval=code, media_urls=[r["url"]])  # code: from the approved card
 ```
 
 - `style="auto"` deliberately varies palette/layout between consecutive cards
@@ -145,7 +146,7 @@ from lib import illustrate_set, publish
 shots = illustrate_set(["scene A prompt", "scene B prompt", "scene C prompt"],
                        kind="wide", overlay={"text": "@handle", "color": "#0A66C2"})
 urls = [s["url"] for s in shots if s.get("url")]
-publish("post", draft_text, target_url, media_urls=urls)
+publish("post", draft_text, target_url, approval=code, media_urls=urls)  # code: from the approved card
 ```
 
 `illustrate_set` takes 2-10 prompts and returns a list of `illustrate()` results

@@ -1,27 +1,28 @@
 <p align="center">
-  <img src="assets/linkedin-skills-hero.png" alt="12 Claude Code and Codex skills for LinkedIn marketing — open source, MIT licensed" width="900" />
+  <img src="assets/linkedin-skills-hero.png" alt="12 Claude Code, Codex and GitHub Copilot skills for LinkedIn marketing — open source, MIT licensed" width="900" />
 </p>
 
-# LinkedIn Marketing Skills for Claude Code and Codex
+# LinkedIn Marketing Skills for Claude Code, Codex and GitHub Copilot
 
 <p align="center">
   <a href="https://github.com/hesreallyhim/awesome-claude-code"><img src="https://awesome.re/mentioned-badge.svg" alt="Mentioned in Awesome Claude Code"></a>
   <img src="https://img.shields.io/github/v/release/sergebulaev/linkedin-skills?color=1E40AF&label=release" alt="Latest release">
   <img src="https://img.shields.io/badge/Claude_Code-Compatible-D97757?logo=anthropic&logoColor=white" alt="Claude Code Compatible">
   <img src="https://img.shields.io/badge/Codex-Compatible-111827" alt="Codex Compatible">
+  <img src="https://img.shields.io/badge/GitHub_Copilot-Compatible-000000?logo=githubcopilot&logoColor=white" alt="GitHub Copilot Compatible">
   <img src="https://img.shields.io/badge/Claude-Skills-8A63D2" alt="Claude Skills">
   <img src="https://img.shields.io/badge/License-MIT-22C55E.svg" alt="MIT License">
   <img src="https://img.shields.io/github/stars/sergebulaev/linkedin-skills?style=social" alt="GitHub stars">
   <img src="https://img.shields.io/badge/PRs-welcome-F59E0B.svg" alt="PRs Welcome">
 </p>
 
-**Claude skills for LinkedIn.** 12 Claude Code and Codex skills that write LinkedIn posts, comments, and replies in your voice. They draft content, strip AI tells, and wait for your approval before anything gets published. No coding required.
+**Claude skills for LinkedIn.** 12 Claude Code, Codex and GitHub Copilot skills that write LinkedIn posts, comments, and replies in your voice. They draft content, strip AI tells, and wait for your approval before anything gets published. No coding required.
 
 > **On another platform too?** The same team ships matching marketing skill bundles for [X (Twitter)](https://github.com/sergebulaev/x-skills) · [Instagram](https://github.com/sergebulaev/instagram-skills) · [YouTube](https://github.com/sergebulaev/youtube-skills) · [TikTok](https://github.com/sergebulaev/tiktok-skills) · [Threads](https://github.com/sergebulaev/threads-skills) · [Facebook](https://github.com/sergebulaev/facebook-skills). Same voice engine, same approve-before-publish flow.
 
 ## Install
 
-Pick whichever way you use Claude Code or Codex:
+Pick whichever way you use Claude Code, Codex or GitHub Copilot:
 
 ### Codex CLI
 
@@ -38,6 +39,22 @@ cd linkedin-skills
 codex plugin marketplace add .
 codex plugin add linkedin-skills@linkedin-skills
 ```
+
+### GitHub Copilot CLI
+
+```bash
+copilot plugin marketplace add sergebulaev/linkedin-skills
+copilot plugin install linkedin-skills@linkedin-skills
+```
+
+Or clone the repo and start Copilot in it: Copilot reads the `.claude/skills/` mirror, so the 12 skills load with no install.
+
+Two differences from Claude Code:
+
+- Copilot does not set `${CLAUDE_PLUGIN_ROOT}`, `${CLAUDE_SKILL_DIR}` or `${CLAUDE_PLUGIN_DATA}`. The skills tell the agent to use the bundle path (two folders up from each `SKILL.md`) instead.
+- There is no plugin data folder, so set `LINKEDIN_MEMORY_DIR` to an absolute path to keep your Voice Profile and Story Bank in one place across projects ([`references/memory.md`](references/memory.md)).
+
+To read LinkedIn without an `APIFY_TOKEN` in `.env`, add the Apify MCP server with `copilot mcp add` ([`references/mcp-read-layer.md`](references/mcp-read-layer.md)).
 
 ### claude.ai (web)
 
@@ -128,7 +145,7 @@ npx skills add sergebulaev/linkedin-skills
 
 ## What you can do
 
-Once installed, just ask Claude Code or Codex for help with LinkedIn. The right skill activates automatically.
+Once installed, just ask Claude Code, Codex or GitHub Copilot for help with LinkedIn. The right skill activates automatically.
 
 **Write a post:**
 > "Write me a LinkedIn post about why AI agencies are replacing traditional ones. Make it viral."
@@ -229,7 +246,7 @@ A typical creator running daily comment ops + a weekly engager-analytics sweep s
 
 ## Optional: auto-post with Publora
 
-By default, skills draft content for you to copy-paste into LinkedIn. If you want Claude Code or Codex to publish directly to your LinkedIn (and optionally to X, Threads, Instagram), connect Publora. It takes about 2 minutes.
+By default, skills draft content for you to copy-paste into LinkedIn. If you want Claude Code, Codex or GitHub Copilot to publish directly to your LinkedIn (and optionally to X, Threads, Instagram), connect Publora. It takes about 2 minutes.
 
 ### What is Publora?
 
@@ -286,7 +303,7 @@ Then open `.env` and replace the placeholders with your real values.
 pip install requests python-dotenv
 ```
 
-**Step 7.** Test it. Ask Claude Code or Codex:
+**Step 7.** Test it. Ask Claude Code, Codex or GitHub Copilot:
 
 > "Schedule a test LinkedIn post via Publora 24 hours from now: 'testing the API connection — will cancel in dashboard'."
 
@@ -342,7 +359,7 @@ Every skill follows these rules automatically:
 
 | Problem | Fix |
 |---|---|
-| Skills don't activate when I ask about LinkedIn | Make sure you installed via the Skills panel, `/plugin install`, or `codex plugin add`. Try starting a new conversation. |
+| Skills don't activate when I ask about LinkedIn | Make sure you installed via the Skills panel, `/plugin install`, `codex plugin add`, or `copilot plugin install`. Try starting a new conversation. |
 | "Publora API key not provided" | Your `.env` file is missing or in the wrong folder. It should be in the `linkedin-skills/` root. |
 | "401 Unauthorized" from Publora | Your API key expired. Go to Publora Settings > API > Create a new key. |
 | Image skills keep saying "No Pixfaro key set" although you added one | The key was not loaded: `.env` must be at the `linkedin-skills/` root and `python-dotenv` installed. `python3 scripts/check_config.py` now says exactly which — and, with a key, whether Pixfaro accepts it (`GET /v1/key`). |
@@ -365,7 +382,7 @@ Every skill follows these rules automatically:
 
 ```
 linkedin-skills/
-├── skills/          ← SKILL.md frontmatter; native to Claude Code and Codex, others read as markdown
+├── skills/          ← SKILL.md frontmatter; native to Claude Code, Codex and GitHub Copilot, others read as markdown
 ├── .codex-marketplace/ ← generated nested Codex package (run scripts/sync_codex_marketplace.py)
 ├── lib/             ← pure Python, works in any agent runtime
 ├── references/      ← pure markdown, works anywhere
@@ -376,6 +393,7 @@ linkedin-skills/
 |---|---|---|
 | **Claude Code** (CLI, Desktop, Web, IDE) | Yes | Install via plugin or clone. Skills activate on matching prompts. |
 | **Codex CLI** | Yes | Install via `codex plugin marketplace add sergebulaev/linkedin-skills` and `codex plugin add linkedin-skills@linkedin-skills`. |
+| **GitHub Copilot CLI** | Yes | Install via `copilot plugin marketplace add sergebulaev/linkedin-skills` and `copilot plugin install linkedin-skills@linkedin-skills`, or clone (reads `.claude/skills/`). Set `LINKEDIN_MEMORY_DIR` for memory. |
 | **Anthropic Managed Agents** (`/v1/agents`) | Yes | Pass skill files in the agent context. |
 | **OpenClaw** | Manual | Mount the repo, add system prompt pointing to `skills/*/SKILL.md`. |
 | **Cursor / Cline / Aider** | Manual | Read `SKILL.md` files as prompt context; import `lib/` as Python. |

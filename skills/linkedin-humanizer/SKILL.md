@@ -16,7 +16,9 @@ Rewrites any text to remove the AI tells that human readers notice and that Link
 
 These files are part of this skill, not background. Read them before the
 first draft (paths are from this skill's folder; in a Claude Code plugin the
-bundle root is `${CLAUDE_PLUGIN_ROOT}`):
+bundle root is `${CLAUDE_PLUGIN_ROOT}`. In GitHub Copilot, Codex or a clone
+the `${CLAUDE_...}` variables are not set: the bundle root is two folders up
+from this SKILL.md, so use that absolute path instead):
 
 - `../../references/voice-rules.md`: the voice rules every draft follows.
 - `../../references/operating-rules.md`: the approval flow, how to run the
@@ -29,7 +31,8 @@ bundle root is `${CLAUDE_PLUGIN_ROOT}`):
   it prints is the `root` every `lib.memory` call takes. The sub-skills call
   these two paths `<bundle root>` (`${CLAUDE_SKILL_DIR}/../..`) and
   `<CLAUDE_PLUGIN_DATA path>`; pass the latter to `scripts/judge.py --plugin-data`.
-  Outside a Claude Code plugin drop `--plugin-data`. Rules: `../../references/memory.md`.
+  Outside a Claude Code plugin (GitHub Copilot, Codex, a clone) use the absolute
+  `<bundle root>/scripts/memory.py` and drop `--plugin-data`. Rules: `../../references/memory.md`.
 
 ## What changed in V3
 
