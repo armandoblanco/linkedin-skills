@@ -29,6 +29,14 @@ Every action-taking skill follows three steps:
    (`precedence.md` §3). With no publishing layer the approved draft comes
    back as a copy-paste block with the target URL.
 
+The card comes from `lib.render_approval_card(kind=..., preview_text=<exact
+text>, target_url=<exact target>)` and ends with an **approval code** bound to
+that kind, target and text. After the user's yes, pass it as
+`approval=<code>` to `lib.publish(...)` or `lib.repost(...)`. Without a
+matching code the Publora and DIY tiers send nothing and return
+`{"mode": "needs_approval", ...}`; a text edited after approval needs a new
+card. Never compute the code yourself to skip the card.
+
 ## Running the bundle's code
 
 The code lives in the bundle, not in the working folder. In a Claude Code
@@ -47,9 +55,12 @@ PYTHONPATH="$B" python3 -c 'from lib import parse_linkedin_url; print(parse_link
 # read a post (APIFY_TOKEN set; None means: ask the user to paste it)
 PYTHONPATH="$B" python3 -c 'import lib; print(lib.fetch_post("<post url>"))'
 
+# show the approval card (prints the approval code), then wait for the user's yes
+PYTHONPATH="$B" python3 -c 'import lib; print(lib.render_approval_card(kind="comment", preview_text=open("draft.txt").read(), target_url="<post url>"))'
+
 # publish an approved comment or post (Publora key set; else the copy-paste block)
-PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="comment", draft_text=open("draft.txt").read(), target_url="<post url>"))'
-PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="post", draft_text=open("draft.txt").read(), target_url="https://www.linkedin.com/feed/"))'
+PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="comment", draft_text=open("draft.txt").read(), target_url="<post url>", approval="<code from the card>"))'
+PYTHONPATH="$B" python3 -c 'import lib; print(lib.publish(kind="post", draft_text=open("draft.txt").read(), target_url="https://www.linkedin.com/feed/", approval="<code from the card>"))'
 
 # where the author's memory is, and which Voice Profile and Story Bank to read
 python3 "$B/scripts/memory.py" where --plugin-data "<the skill's CLAUDE_PLUGIN_DATA path>"

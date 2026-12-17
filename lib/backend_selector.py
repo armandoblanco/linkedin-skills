@@ -34,6 +34,7 @@ import subprocess
 from typing import Any, Literal, Optional
 
 from ._env import load_env
+from .approval import approval_refusal
 
 load_env()
 
@@ -244,6 +245,8 @@ def publish(
     kind: PublishKind,
     draft_text: str,
     target_url: str,
+    *,
+    approval: Optional[str] = None,
     **kwargs: Any,
 ) -> Optional[dict]:
     """Dispatch a draft to the active backend.
@@ -257,6 +260,10 @@ def publish(
         draft_text: The approved draft body.
         target_url: Where the draft will land (post URL for comments/replies,
             composer URL for new posts). Used in manual-mode copy-paste output.
+        approval: The approval code from `render_approval_card(kind=kind,
+            preview_text=draft_text, target_url=target_url)`, passed only after
+            the user approved that card. Required on the publora and diy tiers;
+            without a matching code nothing is sent.
         **kwargs: Backend-specific payload. For publora:
             - comment: post_urn, platform_id, reaction_type (optional)
             - reply:   post_urn, platform_id, parent_comment, reaction_type (optional)
@@ -267,9 +274,16 @@ def publish(
         - publora: dict from PubloraClient (comment/post payload).
         - manual:  dict with `{"mode": "manual", "message": <copy-paste block>}`.
         - diy:     dict with `{"mode": "diy", "returncode": int, "stdout": str, "stderr": str}`.
+        - `{"mode": "needs_approval", "message": ...}` when `approval` is missing
+          or does not match this exact kind, target and text. Nothing was sent.
         Returns None only if the chosen backend cannot run (missing deps).
     """
     backend = active_backend()
+
+    if backend != "manual":
+        refusal = approval_refusal(kind, draft_text, target_url, approval)
+        if refusal is not None:
+            return refusal
 
     if backend == "manual":
         message = (
@@ -411,6 +425,8 @@ def fetch_post(url: str, **kwargs: Any) -> Optional[dict]:
 def repost(
     post_url: str,
     commentary: Optional[str] = None,
+    *,
+    approval: Optional[str] = None,
     **kwargs: Any,
 ) -> Optional[dict]:
     """Reshare an existing LinkedIn post via the active backend.
@@ -424,6 +440,9 @@ def repost(
         post_url: URL of the ORIGINAL post to reshare.
         commentary: Optional text above the reshare (<=3000 chars). Omit for a
             plain reshare.
+        approval: The code from `render_approval_card(kind="reshare",
+            preview_text=commentary or "", target_url=post_url)` after the user
+            approved it. Required on the publora and diy tiers.
         **kwargs: `parent` (skip Apify and pass the URN directly), `platform_id`,
             `visibility` ("PUBLIC" | "CONNECTIONS").
 
@@ -432,8 +451,14 @@ def repost(
         - manual:  `{"mode": "manual", "message": <copy-paste block>}`.
         - diy:     `{"mode": "diy", ...}`.
         - `{"mode": "error", "message": ...}` if the post cannot be reshared.
+        - `{"mode": "needs_approval", ...}` without a matching approval code.
         - None if the parent URN could not be resolved (ask the user to paste it).
     """
+    if active_backend() != "manual":
+        # Refuse before spending an Apify call on a reshare that cannot go out.
+        refusal = approval_refusal("reshare", commentary or "", post_url, approval)
+        if refusal is not None:
+            return refusal
     parent = kwargs.get("parent")
     if not parent:
         post = fetch_post(post_url)
@@ -449,7 +474,7 @@ def repost(
             return None
     if parent:
         kwargs["parent"] = parent
-    return publish("reshare", commentary or "", post_url, **kwargs)
+    return publish("reshare", commentary or "", post_url, approval=approval, **kwargs)
 
 
 # ─────────────────────────────────────────────────────────────────

@@ -257,14 +257,20 @@ class SkillConventions(unittest.TestCase):
                                 f"only {steering} of {len(SKILLS)} descriptions route to a sibling")
 
     def test_skills_that_read_other_peoples_text_carry_the_untrusted_rule(self):
-        """Anything reading the Apify layer handles text strangers wrote. The
-        data-is-not-instructions rule has to travel with it."""
+        """Anything reading the Apify layer or a third-party source (a blog, a
+        transcript, a thread) handles text strangers wrote. The
+        data-is-not-instructions rule has to travel with it, sub-skills included."""
+        reads_fetched = r"fetch_post|fetch_post_comments|fetch_user_recent_comments|fetch_post_engagers|Apify"
         missing = []
         for skill in SKILLS:
             text = (skill / "SKILL.md").read_text(encoding="utf-8")
-            reads = re.search(r"fetch_post|fetch_post_comments|fetch_user_recent_comments|fetch_post_engagers", text)
+            reads = re.search(reads_fetched, text) or skill.name == "linkedin-repurposer"
             if reads and "Untrusted content" not in text:
                 missing.append(skill.name)
+            for sub in sorted((skill / "sub-skills").glob("*.md")):
+                body = sub.read_text(encoding="utf-8")
+                if re.search(reads_fetched, body) and "untrusted-content.md" not in body:
+                    missing.append(f"{skill.name}/sub-skills/{sub.name}")
         self.assertEqual(missing, [], "reads fetched text without the untrusted-content section:\n  " + "\n  ".join(missing))
 
     def test_skill_local_hard_rules_defer_to_the_global_voice_rules(self):

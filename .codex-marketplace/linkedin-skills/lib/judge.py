@@ -35,7 +35,7 @@ _SCHEMA = """{
 
 def _block(tag: str, text: str) -> str:
     # The closing marker cannot be smuggled in by the text it wraps.
-    safe = text.replace(f"</{tag}>", f"<\\/{tag}>")
+    safe = re.sub(rf"</(\s*{re.escape(tag)}\s*)>", r"<\\/\1>", text, flags=re.IGNORECASE)
     return f"<{tag}>\n{safe.strip()}\n</{tag}>"
 
 

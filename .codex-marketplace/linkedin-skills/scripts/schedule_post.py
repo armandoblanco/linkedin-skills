@@ -2,8 +2,13 @@
 """CLI: schedule an approved LinkedIn post via Publora at 10:00 local time.
 
 Usage:
-    python scripts/schedule_post.py --file draft.txt --angle <slug> [--source URL ...] [--dry-run]
+    python scripts/schedule_post.py --file draft.txt --angle <slug> --dry-run
+    python scripts/schedule_post.py --file draft.txt --angle <slug> [--source URL ...] --approval <code>
     python scripts/schedule_post.py --selftest
+
+`--dry-run` prints the approval card for the exact text, ending with its
+approval code. Scheduling needs that code (`--approval`); a file edited after
+the card was approved needs a new dry run.
 
 Schedule rule: today at 10:00 local. If it is already past 10:00, now + 5 min
 (Publora treats a missing scheduledTime as "save as draft", so there is no
@@ -24,6 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 LOG_PATH = ROOT / "testing" / "linkedin-routine-log.jsonl"
+TARGET_URL = "https://www.linkedin.com/feed/"
 POST_HOUR = 10
 LEAD_MINUTES = 5
 
@@ -52,7 +58,8 @@ def main() -> int:
     ap.add_argument("--file", help="path to the final post text (UTF-8)")
     ap.add_argument("--angle", default="", help="sub-topic slug used, for rotation logging")
     ap.add_argument("--source", action="append", default=[], help="source URL/title (repeatable)")
-    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dry-run", action="store_true", help="print the approval card and code, schedule nothing")
+    ap.add_argument("--approval", default=None, help="approval code from the --dry-run card")
     ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
 
@@ -79,11 +86,12 @@ def main() -> int:
     scheduled_utc = when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     print(f"→ {len(text)} chars, scheduled {when.isoformat()} (UTC {scheduled_utc})")
 
+    from lib import active_backend, publish, render_approval_card
+
     if args.dry_run:
+        print(render_approval_card(kind="post", preview_text=text, target_url=TARGET_URL))
         print("(dry-run, nothing scheduled)")
         return 0
-
-    from lib import active_backend, publish
 
     backend = active_backend()
     if backend != "publora":
@@ -95,12 +103,16 @@ def main() -> int:
         resp = publish(
             "post",
             text,
-            "https://www.linkedin.com/feed/",
+            TARGET_URL,
+            approval=args.approval,
             scheduled_time=scheduled_utc,
         )
     except Exception as e:
         print(f"✗ publora schedule failed: {e}", file=sys.stderr)
         return 1
+    if (resp or {}).get("mode") == "needs_approval":
+        print(f"✗ {resp['message']} Run with --dry-run to see the card and its code.", file=sys.stderr)
+        return 2
 
     r = resp or {}
     post_id = r.get("postGroupId") or r.get("postId") or r.get("id") or json.dumps(r)[:200]

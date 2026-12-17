@@ -74,7 +74,7 @@ Either shape works:
 4. **Draft the reply.** Follow the engagement templates in `references/reply-templates.md`. If the counterpart asked a question, answer it directly. If they pushed back, concede then sharpen.
 5. **Humanizer pass.** Scrub 2026 AI vocab by density, cap em dashes (about one per 100 words), fix only machine-flat rhythm and never manufacture sentence-length variance. Canonical rules: `linkedin-humanizer` V3.
 6. **Approval card.** Include thread preview (who said what in last 3 turns), the draft, reaction suggestion, and the parentComment URN we'll send.
-7. **On approval.** Call `lib.publish(kind="reply", draft_text=<approved>, target_url=<comment_url>, post_urn=<urn>, platform_id=<id>, parent_comment=<top_level_comment_urn>, reaction_type=<chosen>)`. The wrapper handles Publora / manual / diy routing.
+7. **On approval.** Call `lib.publish(kind="reply", draft_text=<approved>, target_url=<comment_url>, approval=<code from the card>, post_urn=<urn>, platform_id=<id>, parent_comment=<top_level_comment_urn>, reaction_type=<chosen>)`. The wrapper handles Publora / manual / diy routing.
 
 ## Steps — whole thread
 
@@ -87,8 +87,8 @@ Same voice-profile-first rule applies. Then:
 5. **Draft each remaining reply.** For every surviving queue entry, follow the same `references/reply-templates.md` templates as single-comment mode (R1 Answer-Their-Question, R2 Concede-Then-Sharpen, R3 Extend-Their-Thesis, R4 Share-Lived-Experience, R5 Ask-Back). Read the surrounding thread (the top-level comment plus any prior replies) for context before drafting a reply to a nested reply.
 6. **Compute the parentComment URN for each draft.** Use `lib.url_parser.build_parent_comment_urn(post_urn, top_level_comment_id)` — always the TOP-level comment's id, never an intermediate reply's id, per the flattening gotcha below. Sweeping many comments at once makes it easy to mix up which id is "top-level" — double check each entry's `top_level_comment_id` before building its URN.
 7. **Humanizer pass.** Same scrub as single-comment mode, run per draft.
-8. **One batch approval card.** Present every surviving draft together: for each, the commenter's name, a short quote of what they said, the drafted reply, the reaction suggestion, and the parentComment URN. Show the filter summary from step 4 above the drafts so the user can sanity-check what got skipped. Wait for one explicit approval — the user can approve all, or call out specific ones to skip or edit.
-9. **On approval, publish each one.** For each approved draft, call `lib.publish(...)` the same way single-comment mode does. React before replying on each comment. If the user approved only some drafts, publish only those.
+8. **One batch approval card.** Present every surviving draft together: for each, the commenter's name, a short quote of what they said, the drafted reply, the reaction suggestion, and the parentComment URN. Show the filter summary from step 4 above the drafts so the user can sanity-check what got skipped. Wait for one explicit approval — the user can approve all, or call out specific ones to skip or edit. Render each draft with `lib.render_approval_card(kind="reply", ...)` so every draft carries its own approval code.
+9. **On approval, publish each one.** For each approved draft, call `lib.publish(...)` the same way single-comment mode does, with that draft's own approval code. React before replying on each comment. If the user approved only some drafts, publish only those.
 
 ## The flattening gotcha (both modes)
 

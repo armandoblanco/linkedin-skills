@@ -11,6 +11,7 @@ import requests
 from requests.adapters import BaseAdapter
 
 from lib import _env, backend_selector
+from lib.approval import approval_code, render_approval_card
 from lib.publora_client import PubloraClient, PubloraError
 
 #: Not a credential, and deliberately not a literal beside `api_key=`: the
@@ -48,8 +49,69 @@ class EnvironmentTrust(unittest.TestCase):
                 _env.load_env(force=True)
                 self.assertEqual(os.environ["APIFY_TOKEN"], "launch-token")
                 with mock.patch.object(backend_selector.subprocess, "run") as run:
-                    backend_selector.publish("post", "draft", "target")
+                    backend_selector.publish("post", "draft", "target",
+                                             approval=approval_code("post", "draft", "target"))
                 self.assertEqual(run.call_args.args[0], ["trusted-poster", "post", "target"])
+
+
+class ApprovalGate(unittest.TestCase):
+    """publish() and repost() send nothing without the code from the approved card."""
+
+    POSTER = {"LINKEDIN_SKILLS_CUSTOM_POSTER": "trusted-poster"}
+
+    def _publish(self, **kwargs):
+        with mock.patch.dict(os.environ, self.POSTER, clear=True), \
+                mock.patch.object(backend_selector.subprocess, "run") as run:
+            result = backend_selector.publish("comment", "approved text", "https://x/p/1", **kwargs)
+        return result, run
+
+    def test_missing_code_sends_nothing(self):
+        result, run = self._publish()
+        self.assertEqual(result["mode"], "needs_approval")
+        run.assert_not_called()
+
+    def test_code_for_other_text_or_target_sends_nothing(self):
+        for code in (approval_code("comment", "edited text", "https://x/p/1"),
+                     approval_code("comment", "approved text", "https://x/p/2"),
+                     approval_code("post", "approved text", "https://x/p/1")):
+            result, run = self._publish(approval=code)
+            self.assertEqual(result["mode"], "needs_approval")
+            run.assert_not_called()
+
+    def test_code_from_the_card_sends(self):
+        card = render_approval_card(kind="comment", preview_text="approved text",
+                                    target_url="https://x/p/1")
+        code = approval_code("comment", "approved text", "https://x/p/1")
+        self.assertIn(code, card)
+        _, run = self._publish(approval=code)
+        run.assert_called_once()
+
+    def test_code_ignores_trailing_whitespace_and_line_endings(self):
+        code = approval_code("comment", "approved text\r\n", "https://x/p/1 ")
+        _, run = self._publish(approval=code)
+        run.assert_called_once()
+
+    def test_publora_backend_is_gated_too(self):
+        env = {"PUBLORA_API_KEY": REVIEW_KEY, "LINKEDIN_PLATFORM_ID": "linkedin-1"}
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(PubloraClient, "_post") as request:
+            result = backend_selector.publish("post", "text", "https://www.linkedin.com/feed/")
+        self.assertEqual(result["mode"], "needs_approval")
+        request.assert_not_called()
+
+    def test_manual_backend_needs_no_code(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            result = backend_selector.publish("comment", "text", "https://x/p/1")
+        self.assertEqual(result["mode"], "manual")
+
+    def test_repost_refuses_before_fetching(self):
+        with mock.patch.dict(os.environ, self.POSTER, clear=True), \
+                mock.patch.object(backend_selector, "fetch_post") as fetch, \
+                mock.patch.object(backend_selector.subprocess, "run") as run:
+            result = backend_selector.repost("https://www.linkedin.com/posts/x-activity-1/")
+        self.assertEqual(result["mode"], "needs_approval")
+        fetch.assert_not_called()
+        run.assert_not_called()
 
 
 class RedirectAdapter(BaseAdapter):
